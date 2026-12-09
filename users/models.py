@@ -15,6 +15,9 @@ class User(AbstractUser):
     phone = models.CharField(
         max_length=15,
         unique=True,
+        null=True,
+        blank=True,
+        default=None,
         help_text="Bangladeshi phone/WhatsApp number (e.g., 017XXXXXXXX)",
     )
     district = models.CharField(
