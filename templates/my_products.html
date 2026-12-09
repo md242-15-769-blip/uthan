@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My Listings — UTHAN{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-slate-800">My Listed Products</h1>
+    <a href="{% url 'add_product' %}" class="bg-emerald-700 text-white px-4 py-2 rounded-lg font-semibold hover:bg-emerald-800">
+        + Add New Product
+    </a>
+</div>
+
+{% if products %}
+    <div class="bg-white rounded-xl shadow-sm border border-slate-200 divide-y divide-slate-200">
+        {% for product in products %}
+        <div class="p-4 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-16 h-16 object-cover rounded-lg">
+                {% else %}
+                    <div class="w-16 h-16 bg-slate-200 rounded-lg flex items-center justify-center text-xs text-slate-500">No Img</div>
+                {% endif %}
+                <div>
+                    <h2 class="font-bold text-slate-800">{{ product.title }}</h2>
+                    <p class="text-sm text-slate-500">৳{{ product.price }} &bull; Stock: {{ product.stock }} &bull; {{ product.district }}</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <a href="{% url 'edit_product' product.pk %}" class="text-sm bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg font-medium hover:bg-slate-200">
+                    Edit
+                </a>
+                <form method="post" action="{% url 'delete_product' product.pk %}" onsubmit="return confirm('Delete this product?');">
+                    {% csrf_token %}
+                    <button type="submit" class="text-sm bg-red-50 text-red-600 px-3 py-1.5 rounded-lg font-medium hover:bg-red-100">
+                        Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+        <p class="text-slate-500">You haven't posted any products yet.</p>
+    </div>
+{% endif %}
+{% endblock %}

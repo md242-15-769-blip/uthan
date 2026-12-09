@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
+    <h1 class="text-2xl font-bold text-slate-800 mb-4">Buy &amp; Sell Across Bangladesh</h1>
+    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search products..."
+               class="border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+
+        <select name="category" class="border border-slate-300 rounded-lg px-4 py-2 bg-white">
+            <option value="">All Categories</option>
+            {% for key, label in categories %}
+                <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+        <input type="text" name="district" value="{{ selected_district }}" placeholder="District (e.g. Dhaka, Khulna)"
+               class="border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+
+        <button type="submit" class="bg-emerald-700 text-white font-semibold rounded-lg px-6 py-2 hover:bg-emerald-800">
+            Filter
+        </button>
+    </form>
+</div>
+
+{% if products %}
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+        {% for product in products %}
+        <a href="{% url 'product_detail' product.pk %}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition flex flex-col">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.title }}" class="h-64 w-full object-contain bg-white p-2">
+            {% else %}
+                <div class="h-64 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm">
+                    No Image
+                </div>
+            {% endif %}
+            <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded">
+                        {{ product.get_category_display }}
+                    </span>
+                    <h2 class="text-lg font-bold text-slate-800 mt-2">{{ product.title }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ product.district }} &bull; Stock: {{ product.stock }}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                    <span class="text-xl font-extrabold text-emerald-700">৳{{ product.price }}</span>
+                    <span class="text-xs text-slate-400">by {{ product.seller.username }}</span>
+                </div>
+            </div>
+        </a>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
+        <p class="text-slate-500 text-lg">No products found yet.</p>
+        <p class="text-sm text-slate-400 mt-1">Click "+ Sell Product" at the top to post your first item.</p>
+    </div>
+{% endif %}
+{% endblock %}

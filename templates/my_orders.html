@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}My Orders — UTHAN{% endblock %}
+
+{% block content %}
+<h1 class="text-2xl font-bold text-slate-800 mb-6">Order Management</h1>
+
+<!-- Buying Orders -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
+    <h2 class="text-lg font-bold text-slate-800 mb-4">My Orders (Buying)</h2>
+    {% if buying_orders %}
+        <div class="divide-y divide-slate-200">
+            {% for order in buying_orders %}
+            <div class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <a href="{% url 'product_detail' order.product.pk %}" class="font-bold text-slate-800 hover:text-emerald-700">
+                        {{ order.product.title }}
+                    </a>
+                    <p class="text-sm text-slate-600">
+                        Qty: {{ order.quantity }} &bull; Total: <strong class="text-emerald-700">৳{{ order.total_price }}</strong> (Cash on Delivery)
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">Delivery Address: {{ order.delivery_address }} ({{ order.phone }})</p>
+                    <p class="text-xs text-slate-400 mt-0.5">Ordered on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+                </div>
+                <span class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full
+                    {% if order.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800
+                    {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700
+                    {% else %}bg-amber-100 text-amber-800{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-sm text-slate-500">You haven't placed any orders yet.</p>
+    {% endif %}
+</div>
+
+<!-- Selling Orders -->
+<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+    <h2 class="text-lg font-bold text-slate-800 mb-4">Orders Received (Selling)</h2>
+    {% if selling_orders %}
+        <div class="divide-y divide-slate-200">
+            {% for order in selling_orders %}
+            <div class="py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <p class="font-bold text-slate-800">{{ order.product.title }} (x{{ order.quantity }})</p>
+                    <p class="text-sm text-slate-600">
+                        Buyer: <strong>{{ order.buyer.username }}</strong> &bull; Total: <strong class="text-emerald-700">৳{{ order.total_price }}</strong>
+                    </p>
+                    <p class="text-xs text-slate-500 mt-1">Address: {{ order.delivery_address }} &bull; Phone: {{ order.phone }}</p>
+                </div>
+                <form method="post" action="{% url 'update_order_status' order.pk %}" class="flex items-center gap-2">
+                    {% csrf_token %}
+                    <select name="status" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+                        <option value="PENDING" {% if order.status == "PENDING" %}selected{% endif %}>Pending</option>
+                        <option value="CONFIRMED" {% if order.status == "CONFIRMED" %}selected{% endif %}>Confirmed</option>
+                        <option value="SHIPPED" {% if order.status == "SHIPPED" %}selected{% endif %}>Shipped</option>
+                        <option value="DELIVERED" {% if order.status == "DELIVERED" %}selected{% endif %}>Delivered</option>
+                        <option value="CANCELLED" {% if order.status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
+                    </select>
+                    <button type="submit" class="bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-emerald-800">
+                        Update
+                    </button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="text-sm text-slate-500">No orders received for your products yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

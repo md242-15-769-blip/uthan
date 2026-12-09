@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}UTHAN — Bangladesh Marketplace{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+    <nav class="bg-emerald-700 text-white shadow">
+        <div class="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="/" class="text-2xl font-bold tracking-tight">UTHAN</a>
+            <div class="flex items-center gap-4 text-sm font-medium">
+                <a href="/" class="hover:text-emerald-200">Marketplace</a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'add_product' %}" class="bg-white text-emerald-800 px-3 py-1.5 rounded-lg font-semibold hover:bg-emerald-50">+ Sell Product</a>
+                    <a href="{% url 'my_products' %}" class="hover:text-emerald-200">My Listings</a>
+                    <a href="{% url 'my_orders' %}" class="hover:text-emerald-200">My Orders</a>
+                    <a href="{% url 'dashboard' %}" class="bg-emerald-800 px-3 py-1 rounded-full hover:bg-emerald-900">Hi, {{ user.username }}</a>
+                    <form method="post" action="{% url 'logout' %}" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="hover:text-emerald-200">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="hover:text-emerald-200">Login</a>
+                    <a href="{% url 'signup' %}" class="bg-white text-emerald-800 px-4 py-1.5 rounded-lg font-semibold hover:bg-emerald-50">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto w-full px-4 py-8 flex-1">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-slate-900 text-slate-400 text-sm text-center py-4">
+        &copy; 2026 UTHAN Marketplace Bangladesh. Built with Django &amp; MongoDB.
+    </footer>
+</body>
+</html>
