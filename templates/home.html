@@ -1,59 +1,297 @@
-{% extends "base.html" %}
+{% extends 'base.html' %}
+
+{% block title %}উঠান | UTHAN — আপনার এলাকার বাজার, এখন হাতের মুঠোয়{% endblock %}
+
+{% block main_class %}w-full{% endblock %}
 
 {% block content %}
-<div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 mb-8">
-    <h1 class="text-2xl font-bold text-slate-800 mb-4">Buy &amp; Sell Across Bangladesh</h1>
-    <form method="get" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <input type="text" name="q" value="{{ query }}" placeholder="Search products..."
-               class="border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+    <!-- 1. Hero Section -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14">
+        <div class="bg-white rounded-3xl p-6 sm:p-10 lg:p-12 shadow-sm border border-gray-100 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Text -->
+            <div class="lg:col-span-6 space-y-5">
+                <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-green-50 text-[#1b4332] text-xs font-bold tracking-wide">
+                    <span class="w-2 h-2 rounded-full bg-[#2d6a4f]"></span>
+                    স্থানীয় বাজার ও উদ্যোক্তাদের প্ল্যাটফর্ম
+                </span>
 
-        <select name="category" class="border border-slate-300 rounded-lg px-4 py-2 bg-white">
-            <option value="">All Categories</option>
-            {% for key, label in categories %}
-                <option value="{{ key }}" {% if selected_category == key %}selected{% endif %}>{{ label }}</option>
-            {% endfor %}
-        </select>
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 leading-[1.2]">
+                    আপনার এলাকার বাজার, <br>
+                    <span class="text-[#2d6a4f]">এখন হাতের মুঠোয়।</span>
+                </h1>
 
-        <input type="text" name="district" value="{{ selected_district }}" placeholder="District (e.g. Dhaka, Khulna)"
-               class="border border-slate-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <p class="text-base sm:text-lg text-gray-600 leading-relaxed max-w-xl">
+                    স্থানীয় বিক্রেতাদের কাছ থেকে সহজেই কিনুন আপনার প্রতিদিনের প্রয়োজনীয় টাটকা ও খাঁটি পণ্য—সরাসরি ক্যাশ অন ডেলিভারিতে।
+                </p>
 
-        <button type="submit" class="bg-emerald-700 text-white font-semibold rounded-lg px-6 py-2 hover:bg-emerald-800">
-            Filter
-        </button>
-    </form>
-</div>
-
-{% if products %}
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-        {% for product in products %}
-        <a href="{% url 'product_detail' product.pk %}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition flex flex-col">
-            {% if product.image %}
-                <img src="{{ product.image.url }}" alt="{{ product.title }}" class="h-64 w-full object-contain bg-white p-2">
-            {% else %}
-                <div class="h-64 w-full bg-slate-200 flex items-center justify-center text-slate-500 text-sm">
-                    No Image
-                </div>
-            {% endif %}
-            <div class="p-4 flex-1 flex flex-col justify-between">
-                <div>
-                    <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded">
-                        {{ product.get_category_display }}
-                    </span>
-                    <h2 class="text-lg font-bold text-slate-800 mt-2">{{ product.title }}</h2>
-                    <p class="text-sm text-slate-500 mt-1">{{ product.district }} &bull; Stock: {{ product.stock }}</p>
-                </div>
-                <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-                    <span class="text-xl font-extrabold text-emerald-700">৳{{ product.price }}</span>
-                    <span class="text-xs text-slate-400">by {{ product.seller.username }}</span>
+                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                    <a href="#products"
+                        class="px-6 py-3.5 rounded-full bg-[#f59300] hover:bg-[#e08600] text-white font-bold text-sm shadow-md hover:shadow-lg transition">
+                        পণ্য দেখুন →
+                    </a>
+                    <a href="{% url 'signup' %}"
+                        class="px-6 py-3.5 rounded-full bg-white border-2 border-[#1b4332] text-[#1b4332] hover:bg-[#1b4332] hover:text-white font-bold text-sm transition">
+                        বিক্রেতা হিসেবে যোগ দিন
+                    </a>
                 </div>
             </div>
-        </a>
-        {% endfor %}
-    </div>
-{% else %}
-    <div class="text-center py-16 bg-white rounded-xl border border-slate-200">
-        <p class="text-slate-500 text-lg">No products found yet.</p>
-        <p class="text-sm text-slate-400 mt-1">Click "+ Sell Product" at the top to post your first item.</p>
-    </div>
-{% endif %}
+
+            <!-- Right Market Visual Card -->
+            <div class="lg:col-span-6 relative">
+                <div class="rounded-2xl overflow-hidden shadow-lg relative min-h-[300px] sm:min-h-[360px] flex flex-col justify-between p-6 text-white"
+                     style="background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 55%, #d97706 120%);">
+                    <div class="flex justify-between items-start">
+                        <span class="px-3 py-1 rounded-full bg-black/30 backdrop-blur-md text-xs font-semibold">
+                            শরণখোলা • রায়েন্দা বাজার
+                        </span>
+                        <span class="px-3 py-1 rounded-full bg-[#f59300] text-white text-xs font-bold">
+                            ১০০% খাঁটি পণ্য
+                        </span>
+                    </div>
+
+                    <!-- Center Illustrated Market Basket -->
+                    <div class="my-auto text-center py-4">
+                        <div class="w-24 h-24 mx-auto rounded-full bg-white/15 backdrop-blur-sm flex items-center justify-center mb-3 border border-white/25">
+                            <svg class="w-12 h-12 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17"/>
+                            </svg>
+                        </div>
+                        <p class="text-xl font-bold">সরাসরি কৃষক ও স্থানীয় দোকান থেকে</p>
+                        <p class="text-xs text-white/80 mt-1">টাটকা সবজি • নদীর মাছ • খাঁটি গুড় ও তেল</p>
+                    </div>
+
+                    <!-- Location Pill -->
+                    <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-xs font-bold shadow">
+                        <svg class="w-3.5 h-3.5 text-[#f59300]" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
+                        </svg>
+                        <span>SHARANKHOLA | BAGERHAT</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Explore the Market (বিভাগ অনুযায়ী কিনুন) -->
+    <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="mb-6">
+            <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">EXPLORE THE MARKET</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">বিভাগ অনুযায়ী কিনুন</h2>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-green-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🥬</div>
+                <h3 class="font-bold text-gray-900 text-sm">Fresh Vegetables</h3>
+                <p class="text-xs text-gray-500 mt-0.5">টাটকা শাকসবজি</p>
+            </a>
+
+            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🛒</div>
+                <h3 class="font-bold text-gray-900 text-sm">Grocery</h3>
+                <p class="text-xs text-gray-500 mt-0.5">নিত্যপ্রয়োজনীয় মুদি</p>
+            </a>
+
+            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">👕</div>
+                <h3 class="font-bold text-gray-900 text-sm">Clothing</h3>
+                <p class="text-xs text-gray-500 mt-0.5">পোশাক ও ফ্যাশন</p>
+            </a>
+
+            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🏺</div>
+                <h3 class="font-bold text-gray-900 text-sm">Handicraft</h3>
+                <p class="text-xs text-gray-500 mt-0.5">হস্তশিল্প ও কুটির</p>
+            </a>
+
+            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center col-span-2 sm:col-span-1">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🌾</div>
+                <h3 class="font-bold text-gray-900 text-sm">Agriculture</h3>
+                <p class="text-xs text-gray-500 mt-0.5">কৃষি ও খামার পণ্য</p>
+            </a>
+        </div>
+    </section>
+
+    <!-- 3. Featured Products (বাছাই করা পণ্য) -->
+    <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">বাছাই করা পণ্য</h2>
+                <p class="text-sm text-gray-500 mt-1">কাছের দোকান থেকে প্রতিদিনের দরকারি পণ্য।</p>
+            </div>
+            <a href="#shops" class="text-sm font-bold text-[#2d6a4f] hover:underline">সব দোকান দেখুন →</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {% if products %}
+                {% for product in products %}
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between p-4">
+                    <div>
+                        <div class="h-44 rounded-xl bg-gradient-to-br from-green-50 to-amber-50 flex items-center justify-center text-5xl mb-4">
+                            🛍️
+                        </div>
+                        <span class="text-[11px] font-semibold text-[#2d6a4f] bg-green-50 px-2.5 py-0.5 rounded-full">
+                            {{ product.seller.username|default:"UTHAN Verified Shop" }}
+                        </span>
+                        <h3 class="font-bold text-gray-900 text-base mt-2">{{ product.name }}</h3>
+                        <p class="text-lg font-extrabold text-[#f59300] mt-1">৳{{ product.price }}</p>
+                    </div>
+                    <button type="button" onclick="showToast('✓ {{ product.name }} কার্টে যুক্ত হয়েছে!')"
+                        class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
+                        Add to Cart
+                    </button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Demo Products -->
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="h-44 rounded-xl bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center text-6xl mb-4">🍅</div>
+                        <span class="text-[11px] font-semibold text-[#2d6a4f] bg-green-50 px-2.5 py-0.5 rounded-full">সবুজ কৃষি ঘর</span>
+                        <h3 class="font-bold text-gray-900 text-base mt-2">টাটকা লাল টমেটো (১ কেজি)</h3>
+                        <p class="text-lg font-extrabold text-[#f59300] mt-1">৳৬০</p>
+                    </div>
+                    <button type="button" onclick="showToast('✓ টাটকা লাল টমেটো কার্টে যুক্ত হয়েছে!')"
+                        class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="h-44 rounded-xl bg-gradient-to-br from-sky-50 to-indigo-50 flex items-center justify-center text-6xl mb-4">🐟</div>
+                        <span class="text-[11px] font-semibold text-[#2d6a4f] bg-green-50 px-2.5 py-0.5 rounded-full">রায়েন্দা মাছ ঘর</span>
+                        <h3 class="font-bold text-gray-900 text-base mt-2">নদীর তাজা ইলিশ (১ কেজি)</h3>
+                        <p class="text-lg font-extrabold text-[#f59300] mt-1">৳৯৫০</p>
+                    </div>
+                    <button type="button" onclick="showToast('✓ নদীর ইলিশ কার্টে যুক্ত হয়েছে!')"
+                        class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="h-44 rounded-xl bg-gradient-to-br from-amber-50 to-yellow-100 flex items-center justify-center text-6xl mb-4">🫙</div>
+                        <span class="text-[11px] font-semibold text-[#2d6a4f] bg-green-50 px-2.5 py-0.5 rounded-full">মাটির স্বাদ</span>
+                        <h3 class="font-bold text-gray-900 text-base mt-2">খাঁটি ঘানি ভাঙা সরিষার তেল (১ লিটার)</h3>
+                        <p class="text-lg font-extrabold text-[#f59300] mt-1">৳২৮০</p>
+                    </div>
+                    <button type="button" onclick="showToast('✓ খাঁটি সরিষার তেল কার্টে যুক্ত হয়েছে!')"
+                        class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
+                        Add to Cart
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition p-4 flex flex-col justify-between">
+                    <div>
+                        <div class="h-44 rounded-xl bg-gradient-to-br from-orange-50 to-amber-100 flex items-center justify-center text-6xl mb-4">🍯</div>
+                        <span class="text-[11px] font-semibold text-[#2d6a4f] bg-green-50 px-2.5 py-0.5 rounded-full">রায়েন্দা বাজার</span>
+                        <h3 class="font-bold text-gray-900 text-base mt-2">খাঁটি খেজুরের পাটালি গুড় (১ কেজি)</h3>
+                        <p class="text-lg font-extrabold text-[#f59300] mt-1">৳৩৫০</p>
+                    </div>
+                    <button type="button" onclick="showToast('✓ খেজুরের পাটালি গুড় কার্টে যুক্ত হয়েছে!')"
+                        class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
+                        Add to Cart
+                    </button>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <!-- 4. Meet Your Neighbors (স্থানীয় বিক্রেতারা) -->
+    <section id="shops" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+                <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">MEET YOUR NEIGHBORS</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">স্থানীয় বিক্রেতারা</h2>
+                <p class="text-sm text-gray-500 mt-1">শরণখোলার পরিচিত মুখ, বিশ্বস্ত দোকান।</p>
+            </div>
+            <a href="#products" class="text-sm font-bold text-[#1b4332] hover:underline">Explore all shops →</a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-[#2d6a4f]">সবজি ও কৃষি পণ্য</span>
+                    <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">সবুজ কৃষি ঘর</h3>
+                    <p class="text-xs text-gray-500 mt-1">রায়েন্দা বাজার, শরণখোলা</p>
+                    <a href="#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-green-50 text-3xl flex items-center justify-center">🌱</div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-blue-700">নদীর তাজা মাছ</span>
+                    <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">রায়েন্দা মাছ ঘর</h3>
+                    <p class="text-xs text-gray-500 mt-1">বলেশ্বর ঘাট সংলগ্ন, শরণখোলা</p>
+                    <a href="#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-blue-50 text-3xl flex items-center justify-center">🐟</div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs flex items-center justify-between">
+                <div>
+                    <span class="text-xs font-bold text-amber-700">খাঁটি ঘরোয়া খাবার</span>
+                    <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">মাটির স্বাদ</h3>
+                    <p class="text-xs text-gray-500 mt-1">শরণখোলা, বাগেরহাট</p>
+                    <a href="#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
+                </div>
+                <div class="w-14 h-14 rounded-2xl bg-amber-50 text-3xl flex items-center justify-center">🏺</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Good For Your Neighborhood Banner -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="rounded-3xl p-8 sm:p-10 text-white flex flex-col md:flex-row items-center justify-between gap-6 shadow-md"
+             style="background: linear-gradient(120deg, #1b4332 0%, #2d6a4f 100%);">
+            <div class="space-y-2 text-center md:text-left">
+                <span class="text-xs font-extrabold tracking-widest text-amber-300 uppercase">GOOD FOR YOUR NEIGHBORHOOD</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold">কাছের বাজার, আপন মানুষের জন্য।</h2>
+                <p class="text-sm text-white/85 max-w-xl">
+                    স্থানীয় দোকান থেকে কিনুন, আপনার এলাকার ছোট উদ্যোক্তাদের পাশে থাকুন।
+                </p>
+            </div>
+            <a href="#products"
+                class="shrink-0 px-7 py-3.5 rounded-full bg-[#f59300] hover:bg-[#e08600] text-white font-bold text-sm shadow-lg transition">
+                আজই কেনাকাটা শুরু করুন →
+            </a>
+        </div>
+    </section>
+
+    <!-- 6. The UTHAN Difference (কেন উঠান বেছে নেবেন?) -->
+    <section id="why-uthan" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center mb-8">
+            <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">THE UTHAN DIFFERENCE</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">কেন উঠান বেছে নেবেন?</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-green-50 text-[#1b4332] font-bold flex items-center justify-center mb-3">🤝</div>
+                <h3 class="font-bold text-gray-900">স্থানীয় ব্যবসার পাশে</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">আপনার কেনাকাটা এলাকার ছোট ব্যবসাকে এগিয়ে নেয়।</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-[#f59300] font-bold flex items-center justify-center mb-3">📍</div>
+                <h3 class="font-bold text-gray-900">কাছের পণ্যের খোঁজ</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">নিজের এলাকার দোকান ও পণ্য সহজেই খুঁজে পান।</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 font-bold flex items-center justify-center mb-3">🚚</div>
+                <h3 class="font-bold text-gray-900">সহজ কেনাকাটা</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">অর্ডার করা থেকে ক্যাশ অন ডেলিভারি—সবই সহজ ও নিরাপদ।</p>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 font-bold flex items-center justify-center mb-3">💬</div>
+                <h3 class="font-bold text-gray-900">বিক্রেতার সঙ্গে সরাসরি</h3>
+                <p class="text-xs text-gray-500 mt-1.5 leading-relaxed">পণ্য নিয়ে প্রশ্ন থাকলে সরাসরি বিক্রেতার কাছ থেকে জানুন।</p>
+            </div>
+        </div>
+    </section>
 {% endblock %}
