@@ -1,51 +1,51 @@
-from django.conf import settings
-from django.conf.urls.static import static
 from django.contrib import admin
+from django.urls import path
 from django.contrib.auth import views as auth_views
-from django.urls import path
-from products.views import (
-    add_product,
-    delete_product,
-    edit_product,
-    home,
-    my_orders,
-    my_products,
-    place_order,
-    product_detail,
-    update_order_status,
-)
-from users.views import dashboard, signup
+from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from users import views as user_views
+from products import views as product_views
+from products.models import Product
+
+
+def safe_home_view(request):
+    if hasattr(product_views, "home"):
+        return product_views.home(request)
+    if hasattr(product_views, "home_view"):
+        return product_views.home_view(request)
+    query = request.GET.get("q", "").strip()
+    products = Product.objects.all()
+    if query:
+        products = products.filter(name__icontains=query)
+    return render(request, "home.html", {"products": products})
+
+
+@login_required(login_url="/login/")
+def safe_dashboard_view(request):
+    if hasattr(user_views, "dashboard"):
+        return user_views.dashboard(request)
+    if hasattr(user_views, "dashboard_view"):
+        return user_views.dashboard_view(request)
+    return render(request, "dashboard.html")
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("", home, name="home"),
-    path("product/<str:pk>/", product_detail, name="product_detail"),
-    path("sell/", add_product, name="add_product"),
-    path("my-products/", my_products, name="my_products"),
-    path("product/<str:pk>/edit/", edit_product, name="edit_product"),
-    path("product/<str:pk>/delete/", delete_product, name="delete_product"),
-    path("product/<str:pk>/order/", place_order, name="place_order"),
-    path("my-orders/", my_orders, name="my_orders"),
-    path("order/<str:pk>/status/", update_order_status, name="update_order_status"),
-    path("signup/", signup, name="signup"),
-    path("login/", auth_views.LoginView.as_view(template_name="login.html"), name="login"),
-    path("logout/", auth_views.LogoutView.as_view(next_page="home"), name="logout"),
-    path("dashboard/", dashboard, name="dashboard"),
-]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    # Homepage
+    path("", safe_home_view, name="home"),
 
-
-
-from django.contrib import admin
-from django.urls import path
-from users import views as user_views  # তোমার ফাইলে যেভাবে ইম্পোর্ট করা আছে সেটিই রাখবে
-
-urlpatterns = [
-    path("admin/", admin.site.urls),
-    # ... তোমার বাকি URL গুলো যেমন আছে তেমনই থাকবে
+    # Authentication & OTP
     path("signup/", user_views.signup_view, name="signup"),
     path("login/", user_views.login_view, name="login"),
     path("verify-otp/", user_views.verify_otp_view, name="verify_otp"),
+    path("logout/", auth_views.LogoutView.as_view(next_page="/"), name="logout"),
+    path("dashboard/", safe_dashboard_view, name="dashboard"),
+
+    # Products & Orders
+    path("products/add/", product_views.add_product, name="add_product"),
+    path("products/my/", product_views.my_products, name="my_products"),
+    path("orders/my/", product_views.my_orders, name="my_orders"),
+    path("products/<str:pk>/", product_views.product_detail, name="product_detail"),
+    path("products/<str:pk>/order/", product_views.place_order, name="place_order"),
 ]
