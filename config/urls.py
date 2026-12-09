@@ -35,3 +35,17 @@ urlpatterns = [
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+
+
+from django.contrib import admin
+from django.urls import path
+from users import views as user_views  # তোমার ফাইলে যেভাবে ইম্পোর্ট করা আছে সেটিই রাখবে
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    # ... তোমার বাকি URL গুলো যেমন আছে তেমনই থাকবে
+    path("signup/", user_views.signup_view, name="signup"),
+    path("login/", user_views.login_view, name="login"),
+    path("verify-otp/", user_views.verify_otp_view, name="verify_otp"),
+]
