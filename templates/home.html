@@ -29,10 +29,17 @@
                         class="px-6 py-3.5 rounded-full bg-[#f59300] hover:bg-[#e08600] text-white font-bold text-sm shadow-md hover:shadow-lg transition">
                         পণ্য দেখুন →
                     </a>
-                    <a href="{% url 'signup' %}"
-                        class="px-6 py-3.5 rounded-full bg-white border-2 border-[#1b4332] text-[#1b4332] hover:bg-[#1b4332] hover:text-white font-bold text-sm transition">
-                        বিক্রেতা হিসেবে যোগ দিন
-                    </a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'add_product' %}"
+                            class="px-6 py-3.5 rounded-full bg-white border-2 border-[#1b4332] text-[#1b4332] hover:bg-[#1b4332] hover:text-white font-bold text-sm transition">
+                            + নতুন পণ্য বিক্রি করুন
+                        </a>
+                    {% else %}
+                        <a href="{% url 'signup' %}"
+                            class="px-6 py-3.5 rounded-full bg-white border-2 border-[#1b4332] text-[#1b4332] hover:bg-[#1b4332] hover:text-white font-bold text-sm transition">
+                            বিক্রেতা হিসেবে যোগ দিন
+                        </a>
+                    {% endif %}
                 </div>
             </div>
 
@@ -61,53 +68,66 @@
                     </div>
 
                     <!-- Location Pill -->
-                    <div class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-xs font-bold shadow">
+                    <a href="/?district=Bagerhat#products" class="inline-flex items-center gap-2 self-start px-3.5 py-1.5 rounded-full bg-white text-gray-900 text-xs font-bold shadow hover:bg-amber-50 transition">
                         <svg class="w-3.5 h-3.5 text-[#f59300]" fill="currentColor" viewBox="0 0 20 20">
                             <path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/>
                         </svg>
                         <span>SHARANKHOLA | BAGERHAT</span>
-                    </div>
+                    </a>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 2. Explore the Market (বিভাগ অনুযায়ী কিনুন) -->
+    <!-- 2. Explore the Market (বিভাগ অনুযায়ী আসল ফিল্টারিং) -->
     <section id="categories" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div class="mb-6">
-            <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">EXPLORE THE MARKET</span>
-            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">বিভাগ অনুযায়ী কিনুন</h2>
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+                <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">EXPLORE THE MARKET</span>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">বিভাগ অনুযায়ী কিনুন</h2>
+            </div>
+            {% if selected_category or query or selected_district %}
+                <a href="/#products" class="text-xs font-bold px-4 py-2 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition">
+                    ✕ ফিল্টার মুছুন (সব পণ্য দেখুন)
+                </a>
+            {% endif %}
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+            <a href="/?category=groceries#products" class="group bg-white p-5 rounded-2xl border {% if selected_category == 'groceries' %}border-[#f59300] ring-2 ring-orange-100{% else %}border-gray-100{% endif %} shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-green-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🥬</div>
-                <h3 class="font-bold text-gray-900 text-sm">Fresh Vegetables</h3>
-                <p class="text-xs text-gray-500 mt-0.5">টাটকা শাকসবজি</p>
+                <h3 class="font-bold text-gray-900 text-sm">Groceries & Organic</h3>
+                <p class="text-xs text-gray-500 mt-0.5">টাটকা সবজি ও মুদি</p>
             </a>
 
-            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🛒</div>
-                <h3 class="font-bold text-gray-900 text-sm">Grocery</h3>
-                <p class="text-xs text-gray-500 mt-0.5">নিত্যপ্রয়োজনীয় মুদি</p>
-            </a>
-
-            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+            <a href="/?category=fashion#products" class="group bg-white p-5 rounded-2xl border {% if selected_category == 'fashion' %}border-[#f59300] ring-2 ring-orange-100{% else %}border-gray-100{% endif %} shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-blue-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">👕</div>
-                <h3 class="font-bold text-gray-900 text-sm">Clothing</h3>
+                <h3 class="font-bold text-gray-900 text-sm">Fashion & Clothing</h3>
                 <p class="text-xs text-gray-500 mt-0.5">পোশাক ও ফ্যাশন</p>
             </a>
 
-            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+            <a href="/?category=home#products" class="group bg-white p-5 rounded-2xl border {% if selected_category == 'home' %}border-[#f59300] ring-2 ring-orange-100{% else %}border-gray-100{% endif %} shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-orange-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🏺</div>
-                <h3 class="font-bold text-gray-900 text-sm">Handicraft</h3>
-                <p class="text-xs text-gray-500 mt-0.5">হস্তশিল্প ও কুটির</p>
+                <h3 class="font-bold text-gray-900 text-sm">Home & Handicraft</h3>
+                <p class="text-xs text-gray-500 mt-0.5">গৃহস্থালি ও হস্তশিল্প</p>
             </a>
 
-            <a href="#products" class="group bg-white p-5 rounded-2xl border border-gray-100 shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center col-span-2 sm:col-span-1">
+            <a href="/?category=electronics#products" class="group bg-white p-5 rounded-2xl border {% if selected_category == 'electronics' %}border-[#f59300] ring-2 ring-orange-100{% else %}border-gray-100{% endif %} shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-indigo-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">📱</div>
+                <h3 class="font-bold text-gray-900 text-sm">Electronics</h3>
+                <p class="text-xs text-gray-500 mt-0.5">ইলেকট্রনিক্স ও গ্যাজেট</p>
+            </a>
+
+            <a href="/?category=books#products" class="group bg-white p-5 rounded-2xl border {% if selected_category == 'books' %}border-[#f59300] ring-2 ring-orange-100{% else %}border-gray-100{% endif %} shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">📚</div>
+                <h3 class="font-bold text-gray-900 text-sm">Books & Stationery</h3>
+                <p class="text-xs text-gray-500 mt-0.5">বই ও স্টেশনারি</p>
+            </a>
+
+            <a href="/?category=other#products" class="group bg-white p-5 rounded-2xl border {% if selected_category == 'other' %}border-[#f59300] ring-2 ring-orange-100{% else %}border-gray-100{% endif %} shadow-xs hover:border-[#2d6a4f] hover:shadow-md transition text-center">
                 <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-50 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition">🌾</div>
-                <h3 class="font-bold text-gray-900 text-sm">Agriculture</h3>
-                <p class="text-xs text-gray-500 mt-0.5">কৃষি ও খামার পণ্য</p>
+                <h3 class="font-bold text-gray-900 text-sm">Agriculture & Other</h3>
+                <p class="text-xs text-gray-500 mt-0.5">কৃষি ও অন্যান্য</p>
             </a>
         </div>
     </section>
@@ -116,10 +136,16 @@
     <section id="products" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
-                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">বাছাই করা পণ্য</h2>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">
+                    {% if selected_category or query or selected_district %}
+                        ফিল্টার করা পণ্যসমূহ
+                    {% else %}
+                        বাছাই করা পণ্য
+                    {% endif %}
+                </h2>
                 <p class="text-sm text-gray-500 mt-1">কাছের দোকান থেকে প্রতিদিনের দরকারি পণ্য।</p>
             </div>
-            <a href="#shops" class="text-sm font-bold text-[#2d6a4f] hover:underline">সব দোকান দেখুন →</a>
+            <a href="#shops" class="text-sm font-bold text-[#2d6a4f] hover:underline">স্থানীয় দোকানসমূহ দেখুন ↓</a>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -140,14 +166,27 @@
                         <h3 class="font-bold text-gray-900 text-base mt-2 hover:text-[#2d6a4f] transition">{{ product.title }}</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳{{ product.price }}</p>
                     </a>
-                    <a href="{% url 'product_detail' product.pk %}"
-                        class="mt-4 block text-center w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition">
-                        পণ্য দেখুন ও অর্ডার করুন
-                    </a>
+                    <div class="mt-4 grid grid-cols-2 gap-2">
+                        <button type="button" onclick="addToCart('{{ product.pk }}', '{{ product.title|escapejs }}', '{{ product.price }}', '{% url 'place_order' product.pk %}')"
+                            class="py-2.5 rounded-full bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-bold transition cursor-pointer">
+                            Add to Cart
+                        </button>
+                        <a href="{% url 'place_order' product.pk %}"
+                            class="py-2.5 text-center rounded-full bg-[#f59300] hover:bg-[#e08600] text-white text-xs font-bold transition">
+                            Order Now
+                        </a>
+                    </div>
                 </div>
                 {% endfor %}
+            {% elif selected_category or query or selected_district %}
+                <div class="col-span-full bg-white rounded-3xl border border-gray-100 p-12 text-center">
+                    <p class="text-gray-600 font-bold text-base">এই ক্যাটাগরি বা সার্চে এখনো কোনো পণ্য পাওয়া যায়নি।</p>
+                    <a href="/#products" class="inline-block mt-4 px-6 py-2.5 rounded-full bg-[#1b4332] text-white text-xs font-bold">
+                        সব পণ্য দেখুন →
+                    </a>
+                </div>
             {% else %}
-                <!-- Demo Products -->
+                <!-- Demo Products (Shown only when database has 0 products) -->
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition p-4 flex flex-col justify-between">
                     <div>
                         <div class="h-44 rounded-xl bg-gradient-to-br from-red-50 to-orange-50 flex items-center justify-center text-6xl mb-4">🍅</div>
@@ -155,7 +194,7 @@
                         <h3 class="font-bold text-gray-900 text-base mt-2">টাটকা লাল টমেটো (১ কেজি)</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳৬০</p>
                     </div>
-                    <button type="button" onclick="showToast('✓ টাটকা লাল টমেটো কার্টে যুক্ত হয়েছে!')"
+                    <button type="button" onclick="addToCart('demo-1', 'টাটকা লাল টমেটো (১ কেজি)', 60, '')"
                         class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
                         Add to Cart
                     </button>
@@ -168,7 +207,7 @@
                         <h3 class="font-bold text-gray-900 text-base mt-2">নদীর তাজা ইলিশ (১ কেজি)</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳৯৫০</p>
                     </div>
-                    <button type="button" onclick="showToast('✓ নদীর ইলিশ কার্টে যুক্ত হয়েছে!')"
+                    <button type="button" onclick="addToCart('demo-2', 'নদীর তাজা ইলিশ (১ কেজি)', 950, '')"
                         class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
                         Add to Cart
                     </button>
@@ -181,7 +220,7 @@
                         <h3 class="font-bold text-gray-900 text-base mt-2">খাঁটি ঘানি ভাঙা সরিষার তেল (১ লিটার)</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳২৮০</p>
                     </div>
-                    <button type="button" onclick="showToast('✓ খাঁটি সরিষার তেল কার্টে যুক্ত হয়েছে!')"
+                    <button type="button" onclick="addToCart('demo-3', 'খাঁটি সরিষার তেল (১ লিটার)', 280, '')"
                         class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
                         Add to Cart
                     </button>
@@ -194,7 +233,7 @@
                         <h3 class="font-bold text-gray-900 text-base mt-2">খাঁটি খেজুরের পাটালি গুড় (১ কেজি)</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳৩৫০</p>
                     </div>
-                    <button type="button" onclick="showToast('✓ খেজুরের পাটালি গুড় কার্টে যুক্ত হয়েছে!')"
+                    <button type="button" onclick="addToCart('demo-4', 'খাঁটি খেজুরের পাটালি গুড় (১ কেজি)', 350, '')"
                         class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
                         Add to Cart
                     </button>
@@ -211,7 +250,7 @@
                 <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">স্থানীয় বিক্রেতারা</h2>
                 <p class="text-sm text-gray-500 mt-1">শরণখোলার পরিচিত মুখ, বিশ্বস্ত দোকান।</p>
             </div>
-            <a href="#products" class="text-sm font-bold text-[#1b4332] hover:underline">Explore all shops →</a>
+            <a href="/?district=Bagerhat#products" class="text-sm font-bold text-[#1b4332] hover:underline">বাগেরহাটের সব পণ্য দেখুন →</a>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -220,7 +259,7 @@
                     <span class="text-xs font-bold text-[#2d6a4f]">সবজি ও কৃষি পণ্য</span>
                     <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">সবুজ কৃষি ঘর</h3>
                     <p class="text-xs text-gray-500 mt-1">রায়েন্দা বাজার, শরণখোলা</p>
-                    <a href="#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
+                    <a href="/?category=groceries#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
                 </div>
                 <div class="w-14 h-14 rounded-2xl bg-green-50 text-3xl flex items-center justify-center">🌱</div>
             </div>
@@ -230,7 +269,7 @@
                     <span class="text-xs font-bold text-blue-700">নদীর তাজা মাছ</span>
                     <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">রায়েন্দা মাছ ঘর</h3>
                     <p class="text-xs text-gray-500 mt-1">বলেশ্বর ঘাট সংলগ্ন, শরণখোলা</p>
-                    <a href="#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
+                    <a href="/?q=মাছ#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
                 </div>
                 <div class="w-14 h-14 rounded-2xl bg-blue-50 text-3xl flex items-center justify-center">🐟</div>
             </div>
@@ -240,7 +279,7 @@
                     <span class="text-xs font-bold text-amber-700">খাঁটি ঘরোয়া খাবার</span>
                     <h3 class="text-lg font-extrabold text-gray-900 mt-0.5">মাটির স্বাদ</h3>
                     <p class="text-xs text-gray-500 mt-1">শরণখোলা, বাগেরহাট</p>
-                    <a href="#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
+                    <a href="/?category=home#products" class="inline-block mt-3 text-xs font-bold text-[#f59300] hover:underline">Visit Shop →</a>
                 </div>
                 <div class="w-14 h-14 rounded-2xl bg-amber-50 text-3xl flex items-center justify-center">🏺</div>
             </div>
