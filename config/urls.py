@@ -1,3 +1,5 @@
+from django.conf import settings
+from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path
 from django.contrib.auth import views as auth_views
@@ -27,3 +29,5 @@ urlpatterns = [
     path("orders/my/", product_views.my_orders, name="my_orders"),
     path("orders/<str:pk>/status/", product_views.update_order_status, name="update_order_status"),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
