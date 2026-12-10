@@ -38,6 +38,13 @@ class Product(models.Model):
     def __str__(self):
         return f"{self.title} - ৳{self.price}"
 
+    @property
+    def average_rating(self):
+        reviews = self.reviews.all()
+        if not reviews.exists():
+            return 0
+        return round(sum(r.rating for r in reviews) / reviews.count(), 1)
+
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -60,23 +67,15 @@ class Order(models.Model):
         return f"Order #{self.pk} - {self.product.title} ({self.buyer.username})"
 
 
-# Review model
-
-from django.core.validators import MaxValueValidator, MinValueValidator
-
 class Review(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="reviews")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
-    rating = models.PositiveIntegerField(
-        default=5,
-        validators=[MinValueValidator(1), MaxValueValidator(5)],
-    )
+    rating = models.PositiveSmallIntegerField(default=5)
     comment = models.TextField()
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        unique_together = ("product", "user")
+        ordering = ["-created_at"]
 
     def __str__(self):
-        return f"{self.product.title} - {self.rating}★ by {self.user.username}"
-
+        return f"{self.user.username} - {self.product.title} ({self.rating}★)"
