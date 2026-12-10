@@ -166,12 +166,14 @@
                         <h3 class="font-bold text-gray-900 text-base mt-2 hover:text-[#2d6a4f] transition">{{ product.title }}</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳{{ product.price }}</p>
                     </a>
+
+                    {% url 'place_order' product.pk as order_url %}
                     <div class="mt-4 grid grid-cols-2 gap-2">
-                        <button type="button" onclick="addToCart('{{ product.pk }}', '{{ product.title|escapejs }}', '{{ product.price }}', '{% url 'place_order' product.pk %}')"
+                        <button type="button" onclick="addToCart('{{ product.pk }}', '{{ product.title|escapejs }}', '{{ product.price }}', '{{ order_url }}')"
                             class="py-2.5 rounded-full bg-[#1b4332] hover:bg-[#2d6a4f] text-white text-xs font-bold transition cursor-pointer">
                             Add to Cart
                         </button>
-                        <a href="{% url 'place_order' product.pk %}"
+                        <a href="{{ order_url }}"
                             class="py-2.5 text-center rounded-full bg-[#f59300] hover:bg-[#e08600] text-white text-xs font-bold transition">
                             Order Now
                         </a>
