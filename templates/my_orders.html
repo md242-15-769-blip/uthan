@@ -1,29 +1,32 @@
 {% extends "base.html" %}
-{% block title %}My Orders — UTHAN{% endblock %}
+{% block title %}My Orders — উঠান | UTHAN{% endblock %}
 
 {% block content %}
-<h1 class="text-2xl font-bold text-slate-800 mb-6">Order Management</h1>
+<div class="mb-6">
+    <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">ORDER TRACKING</span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">অর্ডার ব্যবস্থাপনা</h1>
+</div>
 
 <!-- Buying Orders -->
-<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
-    <h2 class="text-lg font-bold text-slate-800 mb-4">My Orders (Buying)</h2>
+<div class="bg-white rounded-3xl shadow-xs border border-gray-100 p-6 mb-8">
+    <h2 class="text-lg font-extrabold text-[#1b4332] mb-4">আমার কেনা অর্ডারসমূহ (Buying)</h2>
     {% if buying_orders %}
-        <div class="divide-y divide-slate-200">
+        <div class="divide-y divide-gray-100">
             {% for order in buying_orders %}
             <div class="py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <a href="{% url 'product_detail' order.product.pk %}" class="font-bold text-slate-800 hover:text-emerald-700">
+                    <a href="{% url 'product_detail' order.product.pk %}" class="font-bold text-gray-900 hover:text-[#f59300] transition">
                         {{ order.product.title }}
                     </a>
-                    <p class="text-sm text-slate-600">
-                        Qty: {{ order.quantity }} &bull; Total: <strong class="text-emerald-700">৳{{ order.total_price }}</strong> (Cash on Delivery)
+                    <p class="text-sm text-gray-600 mt-0.5">
+                        পরিমাণ: {{ order.quantity }} &bull; মোট: <strong class="text-[#1b4332]">৳{{ order.total_price }}</strong> (Cash on Delivery)
                     </p>
-                    <p class="text-xs text-slate-500 mt-1">Delivery Address: {{ order.delivery_address }} ({{ order.phone }})</p>
-                    <p class="text-xs text-slate-400 mt-0.5">Ordered on {{ order.created_at|date:"d M Y, h:i A" }}</p>
+                    <p class="text-xs text-gray-500 mt-1">ঠিকানা: {{ order.delivery_address }} ({{ order.phone }})</p>
+                    <p class="text-xs text-gray-400 mt-0.5">{{ order.created_at|date:"d M Y, h:i A" }}</p>
                 </div>
-                <span class="self-start sm:self-center text-xs font-semibold px-3 py-1 rounded-full
-                    {% if order.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800
-                    {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-700
+                <span class="self-start sm:self-center text-xs font-bold px-3.5 py-1.5 rounded-full
+                    {% if order.status == 'DELIVERED' %}bg-green-100 text-[#1b4332]
+                    {% elif order.status == 'CANCELLED' %}bg-red-100 text-red-600
                     {% else %}bg-amber-100 text-amber-800{% endif %}">
                     {{ order.get_status_display }}
                 </span>
@@ -31,34 +34,33 @@
             {% endfor %}
         </div>
     {% else %}
-        <p class="text-sm text-slate-500">You haven't placed any orders yet.</p>
+        <p class="text-sm text-gray-500">আপনি এখনো কোনো পণ্য অর্ডার করেননি।</p>
     {% endif %}
 </div>
 
 <!-- Selling Orders -->
-<div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-    <h2 class="text-lg font-bold text-slate-800 mb-4">Orders Received (Selling)</h2>
+<div class="bg-white rounded-3xl shadow-xs border border-gray-100 p-6">
+    <h2 class="text-lg font-extrabold text-[#1b4332] mb-4">প্রাপ্ত বিক্রয় অর্ডারসমূহ (Selling)</h2>
     {% if selling_orders %}
-        <div class="divide-y divide-slate-200">
+        <div class="divide-y divide-gray-100">
             {% for order in selling_orders %}
             <div class="py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                    <p class="font-bold text-slate-800">{{ order.product.title }} (x{{ order.quantity }})</p>
-                    <p class="text-sm text-slate-600">
-                        Buyer: <strong>{{ order.buyer.username }}</strong> &bull; Total: <strong class="text-emerald-700">৳{{ order.total_price }}</strong>
+                    <p class="font-bold text-gray-900">{{ order.product.title }} (x{{ order.quantity }})</p>
+                    <p class="text-sm text-gray-600 mt-0.5">
+                        ক্রেতা: <strong>{{ order.buyer.username }}</strong> &bull; মোট: <strong class="text-[#1b4332]">৳{{ order.total_price }}</strong>
                     </p>
-                    <p class="text-xs text-slate-500 mt-1">Address: {{ order.delivery_address }} &bull; Phone: {{ order.phone }}</p>
+                    <p class="text-xs text-gray-500 mt-1">ঠিকানা: {{ order.delivery_address }} &bull; ফোন: {{ order.phone }}</p>
                 </div>
                 <form method="post" action="{% url 'update_order_status' order.pk %}" class="flex items-center gap-2">
                     {% csrf_token %}
-                    <select name="status" class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm bg-white">
+                    <select name="status" class="border border-gray-300 rounded-full px-3.5 py-1.5 text-xs font-semibold bg-white focus:outline-none focus:border-[#f59300]">
                         <option value="PENDING" {% if order.status == "PENDING" %}selected{% endif %}>Pending</option>
                         <option value="CONFIRMED" {% if order.status == "CONFIRMED" %}selected{% endif %}>Confirmed</option>
-                        <option value="SHIPPED" {% if order.status == "SHIPPED" %}selected{% endif %}>Shipped</option>
                         <option value="DELIVERED" {% if order.status == "DELIVERED" %}selected{% endif %}>Delivered</option>
                         <option value="CANCELLED" {% if order.status == "CANCELLED" %}selected{% endif %}>Cancelled</option>
                     </select>
-                    <button type="submit" class="bg-emerald-700 text-white text-xs font-semibold px-3 py-2 rounded-lg hover:bg-emerald-800">
+                    <button type="submit" class="bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold px-4 py-2 rounded-full transition cursor-pointer">
                         Update
                     </button>
                 </form>
@@ -66,7 +68,7 @@
             {% endfor %}
         </div>
     {% else %}
-        <p class="text-sm text-slate-500">No orders received for your products yet.</p>
+        <p class="text-sm text-gray-500">আপনার পণ্যের জন্য এখনো কোনো অর্ডার আসেনি।</p>
     {% endif %}
 </div>
 {% endblock %}

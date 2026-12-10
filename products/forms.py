@@ -1,7 +1,7 @@
 from django import forms
 from .models import Order, Product, Review
 
-INPUT_STYLE = "mt-1 w-full border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-600 bg-white"
+INPUT_STYLE = "mt-1.5 w-full border border-gray-300 rounded-2xl px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:border-[#f59300] focus:ring-2 focus:ring-orange-100 bg-white transition"
 
 
 class StyledFormMixin:

@@ -126,20 +126,24 @@
             {% if products %}
                 {% for product in products %}
                 <div class="bg-white rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition overflow-hidden flex flex-col justify-between p-4">
-                    <div>
-                        <div class="h-44 rounded-xl bg-gradient-to-br from-green-50 to-amber-50 flex items-center justify-center text-5xl mb-4">
-                            🛍️
-                        </div>
+                    <a href="{% url 'product_detail' product.pk %}" class="block">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-full h-44 object-cover rounded-xl mb-4">
+                        {% else %}
+                            <div class="h-44 rounded-xl bg-gradient-to-br from-green-50 to-amber-50 flex items-center justify-center text-5xl mb-4">
+                                🛍️
+                            </div>
+                        {% endif %}
                         <span class="text-[11px] font-semibold text-[#2d6a4f] bg-green-50 px-2.5 py-0.5 rounded-full">
-                            {{ product.seller.username|default:"UTHAN Verified Shop" }}
+                            {{ product.seller.username }} • {{ product.district }}
                         </span>
-                        <h3 class="font-bold text-gray-900 text-base mt-2">{{ product.name }}</h3>
+                        <h3 class="font-bold text-gray-900 text-base mt-2 hover:text-[#2d6a4f] transition">{{ product.title }}</h3>
                         <p class="text-lg font-extrabold text-[#f59300] mt-1">৳{{ product.price }}</p>
-                    </div>
-                    <button type="button" onclick="showToast('✓ {{ product.name }} কার্টে যুক্ত হয়েছে!')"
-                        class="mt-4 w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition cursor-pointer">
-                        Add to Cart
-                    </button>
+                    </a>
+                    <a href="{% url 'product_detail' product.pk %}"
+                        class="mt-4 block text-center w-full py-2.5 rounded-full bg-[#1b4332] hover:bg-[#f59300] text-white text-xs font-bold transition">
+                        পণ্য দেখুন ও অর্ডার করুন
+                    </a>
                 </div>
                 {% endfor %}
             {% else %}

@@ -1,16 +1,26 @@
 {% extends "base.html" %}
-{% block title %}Sell a Product — UTHAN{% endblock %}
+{% block title %}{% if editing %}Edit Product{% else %}পণ্য যোগ করুন{% endif %} — উঠান | UTHAN{% endblock %}
 
 {% block content %}
-<div class="max-w-xl mx-auto bg-white p-8 rounded-xl shadow-sm border border-slate-200">
-    <h1 class="text-2xl font-bold text-slate-800 mb-6">
-        {% if editing %}Edit Product{% else %}Post a Product for Sale{% endif %}
+<div class="max-w-2xl mx-auto bg-white p-6 sm:p-10 rounded-3xl shadow-xs border border-gray-100">
+    <span class="text-xs font-extrabold tracking-widest text-[#f59300] uppercase">SELLER STUDIO</span>
+    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1 mb-6">
+        {% if editing %}পণ্যের তথ্য পরিবর্তন করুন{% else %}বিক্রির জন্য নতুন পণ্য যোগ করুন{% endif %}
     </h1>
+
     <form method="post" enctype="multipart/form-data" class="space-y-4">
         {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="w-full bg-emerald-700 text-white font-semibold py-2.5 rounded-lg hover:bg-emerald-800">
-            {% if editing %}Save Changes{% else %}Publish Product{% endif %}
+        {% for field in form %}
+            <div>
+                <label class="block text-xs font-bold text-gray-700">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <p class="text-xs text-red-600 mt-1">{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="w-full py-3.5 mt-2 rounded-full bg-[#f59300] hover:bg-[#e08600] text-white font-bold text-sm shadow-md transition cursor-pointer">
+            {% if editing %}পরিবর্তন সেভ করুন{% else %}পণ্য প্রকাশ করুন →{% endif %}
         </button>
     </form>
 </div>

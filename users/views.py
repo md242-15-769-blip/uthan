@@ -1,24 +1,15 @@
-from django.contrib.auth import login
+from django.contrib import messages
+from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.db.models import Sum
 from django.shortcuts import redirect, render
 from products.models import Order, Product
-from .forms import SignUpForm
+from .notifications import generate_otp, send_email_otp, send_phone_otp
+
+User = get_user_model()
 
 
-def signup(request):
-    if request.method == "POST":
-        form = SignUpForm(request.POST)
-        if form.is_valid():
-            user = form.save()
-            login(request, user)
-            return redirect("home")
-    else:
-        form = SignUpForm()
-    return render(request, "signup.html", {"form": form})
-
-
-@login_required
+@login_required(login_url="/login/")
 def dashboard(request):
     my_products = Product.objects.filter(seller=request.user)
     received_orders = Order.objects.filter(product__seller=request.user)
@@ -28,9 +19,15 @@ def dashboard(request):
     pending_count = received_orders.filter(status="PENDING").count()
 
     if request.method == "POST":
-        request.user.email = request.POST.get("email", request.user.email)
-        request.user.phone = request.POST.get("phone", request.user.phone)
+        email = request.POST.get("email", "").strip()
+        phone = request.POST.get("phone", "").strip() or None
+        district = request.POST.get("district", request.user.district).strip()
+
+        request.user.email = email
+        request.user.phone = phone
+        request.user.district = district
         request.user.save()
+        messages.success(request, "প্রোফাইল তথ্য সফলভাবে আপডেট হয়েছে!")
         return redirect("dashboard")
 
     return render(
@@ -44,19 +41,12 @@ def dashboard(request):
         },
     )
 
-from django.shortcuts import render, redirect
-from django.contrib.auth import login, authenticate, get_user_model
-from django.contrib import messages
-from .notifications import generate_otp, send_email_otp, send_phone_otp
-
-User = get_user_model()
-
 
 def signup_view(request):
     if request.method == "POST":
         username = request.POST.get("username", "").strip()
         email = request.POST.get("email", "").strip()
-        phone = request.POST.get("phone", "").strip()
+        phone = request.POST.get("phone", "").strip() or None
         password1 = request.POST.get("password1")
         password2 = request.POST.get("password2")
 
@@ -68,16 +58,21 @@ def signup_view(request):
             messages.error(request, "Username already taken.")
             return render(request, "signup.html")
 
-        # Create inactive user until OTP is verified
+        if phone and User.objects.filter(phone=phone).exists():
+            messages.error(request, "This phone number is already registered.")
+            return render(request, "signup.html")
+
+        if email and User.objects.filter(email=email).exists():
+            messages.error(request, "This email is already registered.")
+            return render(request, "signup.html")
+
         user = User.objects.create_user(
             username=username,
             email=email,
             password=password1,
+            phone=phone,
             is_active=False,
         )
-        if hasattr(user, "phone") and phone:
-            user.phone = phone
-            user.save()
 
         otp = generate_otp()
         request.session["otp_code"] = otp
@@ -114,7 +109,7 @@ def login_view(request):
             request.session["otp_user_id"] = str(user.pk)
             request.session["otp_purpose"] = "Login Verification"
 
-            user_phone = getattr(user, "phone", "")
+            user_phone = getattr(user, "phone", None)
             if user_phone:
                 ok, msg = send_phone_otp(user_phone, otp, "Login Verification")
                 request.session["otp_target"] = f"+88{user_phone}"
@@ -131,7 +126,7 @@ def login_view(request):
 
 
 def verify_otp_view(request):
-    target = request.session.get("otp_target", "your Gmail or Phone")
+    target = request.session.get("otp_target", "your Email or Phone")
     purpose = request.session.get("otp_purpose", "Verification")
 
     if request.method == "POST":
@@ -145,7 +140,6 @@ def verify_otp_view(request):
             user.save()
             login(request, user)
 
-            # Clear session OTP
             for key in ["otp_code", "otp_user_id", "otp_target", "otp_purpose"]:
                 request.session.pop(key, None)
 
