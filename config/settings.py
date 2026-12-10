@@ -15,6 +15,14 @@ SECRET_KEY = os.getenv("SECRET_KEY", "uthan-dev-secret-key-2026")
 DEBUG = os.getenv("DEBUG", "True") == "True"
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".vercel.app"]
 
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", ".vercel.app"]
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://*.vercel.app",
+    "http://127.0.0.1:8000",
+    "http://localhost:8000",
+]
+
 INSTALLED_APPS = [
     "config.apps.MongoAdminConfig",
     "config.apps.MongoAuthConfig",
