@@ -135,3 +135,11 @@ DEFAULT_FROM_EMAIL = f"UTHAN Marketplace <{EMAIL_HOST_USER}>"
 # SMS Gateway Configuration (Bangladesh)
 SMS_API_KEY = os.getenv("SMS_API_KEY", "")
 SMS_SENDER_ID = os.getenv("SMS_SENDER_ID", "")
+
+
+CSRF_TRUSTED_ORIGINS = [
+    "https://uthan-gilt.vercel.app",
+    "https://*.vercel.app",
+]
+
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
