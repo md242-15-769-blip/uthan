@@ -1,16 +1,9 @@
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import OrderForm, ProductForm
-from .models import Order, Product
-
-from django.db.models import Avg, Q
-from .forms import OrderForm, ProductForm, ReviewForm
 from .models import Order, Product, Review
-
-from django.shortcuts import render, get_object_or_404, redirect
-from django.contrib import messages
-from .models import Product, Review
 
 
 def home(request):
@@ -40,8 +33,6 @@ def home(request):
     )
 
 
-
-
 def product_detail(request, pk):
     product = get_object_or_404(Product, pk=pk)
 
@@ -64,28 +55,8 @@ def product_detail(request, pk):
             return redirect("product_detail", pk=product.pk)
 
     return render(request, "product_detail.html", {"product": product})
-def product_detail(request, pk):
-    product = get_object_or_404(Product, pk=pk)
 
-    if request.method == "POST":
-        if not request.user.is_authenticated:
-            messages.error(request, "রিভিউ দেওয়ার জন্য আগে লগইন করুন।")
-            return redirect("login")
 
-        rating = int(request.POST.get("rating", 5))
-        comment = request.POST.get("comment", "").strip()
-
-        if comment and 1 <= rating <= 5:
-            Review.objects.create(
-                product=product,
-                user=request.user,
-                rating=rating,
-                comment=comment,
-            )
-            messages.success(request, "আপনার মূল্যবান রিভিউ সফলভাবে যুক্ত হয়েছে!")
-            return redirect("product_detail", pk=product.pk)
-
-    return render(request, "product_detail.html", {"product": product})
 @login_required
 def add_product(request):
     if request.method == "POST":

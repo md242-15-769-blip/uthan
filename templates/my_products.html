@@ -18,7 +18,10 @@
         <div class="p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 {% if product.image %}
-                    <img src="{{ product.image.url }}" alt="{{ product.title }}" class="w-16 h-16 object-cover rounded-2xl border border-gray-100">
+                    <img src="{{ product.image.url }}" alt="{{ product.title }}"
+                        onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');"
+                        class="w-16 h-16 object-contain bg-[#fafaf7] rounded-2xl border border-gray-100 p-1">
+                    <div class="hidden w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-2xl">🛍️</div>
                 {% else %}
                     <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-2xl">🛍️</div>
                 {% endif %}
