@@ -30,4 +30,5 @@ urlpatterns = [
     path("orders/<str:pk>/status/", product_views.update_order_status, name="update_order_status"),
 ]
 
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

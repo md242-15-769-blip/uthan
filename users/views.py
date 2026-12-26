@@ -1,3 +1,4 @@
+import time
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login
 from django.contrib.auth.decorators import login_required
@@ -7,6 +8,7 @@ from products.models import Order, Product
 from .notifications import generate_otp, send_email_otp, send_phone_otp
 
 User = get_user_model()
+OTP_EXPIRY_SECONDS = 300  # 5 minutes
 
 
 @login_required(login_url="/login/")
@@ -22,6 +24,14 @@ def dashboard(request):
         email = request.POST.get("email", "").strip()
         phone = request.POST.get("phone", "").strip() or None
         district = request.POST.get("district", request.user.district).strip()
+
+        if email and User.objects.filter(email=email).exclude(pk=request.user.pk).exists():
+            messages.error(request, "এই ইমেইলটি অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।")
+            return redirect("dashboard")
+
+        if phone and User.objects.filter(phone=phone).exclude(pk=request.user.pk).exists():
+            messages.error(request, "এই ফোন নম্বরটি অন্য অ্যাকাউন্টে ব্যবহৃত হচ্ছে।")
+            return redirect("dashboard")
 
         request.user.email = email
         request.user.phone = phone
@@ -78,6 +88,7 @@ def signup_view(request):
         request.session["otp_code"] = otp
         request.session["otp_user_id"] = str(user.pk)
         request.session["otp_purpose"] = "Account Verification"
+        request.session["otp_created_at"] = time.time()
 
         if phone:
             ok, msg = send_phone_otp(phone, otp, "Account Verification")
@@ -108,6 +119,7 @@ def login_view(request):
             request.session["otp_code"] = otp
             request.session["otp_user_id"] = str(user.pk)
             request.session["otp_purpose"] = "Login Verification"
+            request.session["otp_created_at"] = time.time()
 
             user_phone = getattr(user, "phone", None)
             if user_phone:
@@ -133,14 +145,26 @@ def verify_otp_view(request):
         entered_otp = request.POST.get("otp", "").strip()
         saved_otp = request.session.get("otp_code")
         user_id = request.session.get("otp_user_id")
+        created_at = request.session.get("otp_created_at", 0)
+
+        if time.time() - created_at > OTP_EXPIRY_SECONDS:
+            for key in ["otp_code", "otp_user_id", "otp_target", "otp_purpose", "otp_created_at"]:
+                request.session.pop(key, None)
+            messages.error(request, "OTP expired (5 minutes limit). Please try again.")
+            return redirect("login")
 
         if entered_otp and entered_otp == saved_otp and user_id:
-            user = User.objects.get(pk=user_id)
+            try:
+                user = User.objects.get(pk=user_id)
+            except User.DoesNotExist:
+                messages.error(request, "Account not found. Please sign up again.")
+                return redirect("signup")
+
             user.is_active = True
             user.save()
             login(request, user)
 
-            for key in ["otp_code", "otp_user_id", "otp_target", "otp_purpose"]:
+            for key in ["otp_code", "otp_user_id", "otp_target", "otp_purpose", "otp_created_at"]:
                 request.session.pop(key, None)
 
             messages.success(request, "Verified & logged in successfully!")

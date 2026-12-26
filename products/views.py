@@ -1,9 +1,19 @@
+from bson import ObjectId
+from bson.errors import InvalidId
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from .forms import OrderForm, ProductForm
 from .models import Order, Product, Review
+
+
+def _validate_object_id(pk):
+    try:
+        return ObjectId(pk)
+    except (InvalidId, TypeError):
+        raise Http404("Invalid ID")
 
 
 def home(request):
@@ -34,14 +44,19 @@ def home(request):
 
 
 def product_detail(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    obj_id = _validate_object_id(pk)
+    product = get_object_or_404(Product, pk=obj_id)
 
     if request.method == "POST":
         if not request.user.is_authenticated:
             messages.error(request, "রিভিউ দেওয়ার জন্য আগে লগইন করুন।")
             return redirect("login")
 
-        rating = int(request.POST.get("rating", 5))
+        try:
+            rating = int(request.POST.get("rating", 5))
+        except (TypeError, ValueError):
+            rating = 0
+
         comment = request.POST.get("comment", "").strip()
 
         if comment and 1 <= rating <= 5:
@@ -53,6 +68,8 @@ def product_detail(request, pk):
             )
             messages.success(request, "আপনার মূল্যবান রিভিউ সফলভাবে যুক্ত হয়েছে!")
             return redirect("product_detail", pk=product.pk)
+        else:
+            messages.error(request, "সঠিক রেটিং (১–৫) ও মন্তব্য প্রদান করুন।")
 
     return render(request, "product_detail.html", {"product": product})
 
@@ -79,7 +96,8 @@ def my_products(request):
 
 @login_required
 def edit_product(request, pk):
-    product = get_object_or_404(Product, pk=pk, seller=request.user)
+    obj_id = _validate_object_id(pk)
+    product = get_object_or_404(Product, pk=obj_id, seller=request.user)
     if request.method == "POST":
         form = ProductForm(request.POST, request.FILES, instance=product)
         if form.is_valid():
@@ -92,7 +110,8 @@ def edit_product(request, pk):
 
 @login_required
 def delete_product(request, pk):
-    product = get_object_or_404(Product, pk=pk, seller=request.user)
+    obj_id = _validate_object_id(pk)
+    product = get_object_or_404(Product, pk=obj_id, seller=request.user)
     if request.method == "POST":
         product.delete()
     return redirect("my_products")
@@ -100,7 +119,8 @@ def delete_product(request, pk):
 
 @login_required
 def place_order(request, pk):
-    product = get_object_or_404(Product, pk=pk)
+    obj_id = _validate_object_id(pk)
+    product = get_object_or_404(Product, pk=obj_id)
     if product.seller == request.user:
         return redirect("product_detail", pk=pk)
 
@@ -108,7 +128,9 @@ def place_order(request, pk):
         form = OrderForm(request.POST)
         if form.is_valid():
             order = form.save(commit=False)
-            if order.quantity > product.stock or product.stock == 0:
+            if order.quantity <= 0:
+                form.add_error("quantity", "Quantity must be at least 1.")
+            elif order.quantity > product.stock or product.stock == 0:
                 form.add_error("quantity", f"Only {product.stock} items available in stock.")
             else:
                 order.product = product
@@ -137,7 +159,8 @@ def my_orders(request):
 
 @login_required
 def update_order_status(request, pk):
-    order = get_object_or_404(Order, pk=pk, product__seller=request.user)
+    obj_id = _validate_object_id(pk)
+    order = get_object_or_404(Order, pk=obj_id, product__seller=request.user)
     if request.method == "POST":
         new_status = request.POST.get("status")
         valid_statuses = dict(Order.STATUS_CHOICES).keys()
@@ -145,6 +168,13 @@ def update_order_status(request, pk):
             if new_status == "CANCELLED" and order.status != "CANCELLED":
                 order.product.stock += order.quantity
                 order.product.save()
+            elif order.status == "CANCELLED" and new_status != "CANCELLED":
+                if order.product.stock >= order.quantity:
+                    order.product.stock -= order.quantity
+                    order.product.save()
+                else:
+                    messages.error(request, "পর্যাপ্ত স্টক না থাকায় অর্ডারটি পুনরায় চালু করা সম্ভব নয়।")
+                    return redirect("my_orders")
             order.status = new_status
             order.save()
     return redirect("my_orders")
