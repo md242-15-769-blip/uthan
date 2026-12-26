@@ -265,10 +265,17 @@
         paintStars(currentRating, currentRating);
     }
 
-    function setRating(val) {
-        currentRating = val;
-        document.getElementById('ratingInput').value = val;
-        paintStars(val, val);
+   function setRating(val) {
+        if (val === currentRating) {
+            currentRating = val - 1;
+        } else {
+            currentRating = val;
+        }
+        // সর্বনিম্ন ১ স্টার বজায় রাখতে চাইলে নিচের লাইনটি রাখো (না চাইলে মুছে দিতে পারো)
+        if (currentRating < 1) currentRating = 1;
+
+        document.getElementById('ratingInput').value = currentRating;
+        paintStars(currentRating, currentRating);
     }
 
     document.addEventListener('DOMContentLoaded', () => paintStars(5, 5));
